@@ -9,11 +9,14 @@ const gradeLevels = [
 ] as const;
 
 export async function initializeDatabase() {
-  await pool.query(schemaSql);
   const [startYear, endYear] = config.currentSchoolYear.split('-').map(Number);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // Render can briefly run overlapping instances during deploys. Serialize
+    // schema setup and seeding so their DDL and school-year updates cannot race.
+    await client.query('SELECT pg_advisory_xact_lock(20261222, 1)');
+    await client.query(schemaSql);
     await client.query('UPDATE school_years SET is_active = false WHERE is_active = true AND name <> $1', [config.currentSchoolYear]);
     const year = await client.query<{ id: string }>(
       `INSERT INTO school_years (name, start_year, end_year, is_active)
