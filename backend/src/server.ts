@@ -25,6 +25,14 @@ if (config.isProduction) app.set('trust proxy', 1);
 app.use(cors({ origin: config.frontendOrigin, credentials: true }));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: false, limit: '2mb' }));
+const writeMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+app.use((request, response, next) => {
+  if (writeMethods.has(request.method) && request.get('origin') !== config.frontendOrigin) {
+    response.status(403).json({ error: 'Request origin is not allowed.' });
+    return;
+  }
+  next();
+});
 app.use('/uploads/student-profiles',express.static(profilePictureDirectory,{dotfiles:'deny',index:false,maxAge:'1d'}));
 
 const PgSession = connectPgSimple(session);
@@ -35,7 +43,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   rolling: true,
-  cookie: { httpOnly: true, secure: config.isProduction, sameSite: 'lax', maxAge: 8 * 60 * 60 * 1000, path: '/' },
+  cookie: { httpOnly: true, secure: config.isProduction, sameSite: config.isProduction ? 'none' : 'lax', maxAge: 8 * 60 * 60 * 1000, path: '/' },
 }));
 
 app.use('/api/health', healthRouter);
