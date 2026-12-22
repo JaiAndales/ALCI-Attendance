@@ -1,0 +1,17 @@
+{
+  "name": "alci-connect",
+  "private": true,
+  "workspaces": ["frontend", "backend"],
+  "scripts": {
+    "dev": "concurrently -k -n backend,frontend -c blue,cyan \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "npm --workspace @alci-connect/backend run dev",
+    "dev:frontend": "npm --workspace @alci-connect/frontend run dev",
+    "db:init": "npm --workspace @alci-connect/backend run db:init",
+    "test:backend": "npm --workspace @alci-connect/backend test",
+    "build": "npm run build --workspace @alci-connect/backend && npm run build --workspace @alci-connect/frontend",
+    "start": "concurrently -k -n backend,frontend -c blue,cyan \"npm:start:backend\" \"npm:start:frontend\"",
+    "start:backend": "npm --workspace @alci-connect/backend start",
+    "start:frontend": "npm --workspace @alci-connect/frontend start"
+  },
+  "devDependencies": { "concurrently": "^9.2.1" }
+}
